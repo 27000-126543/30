@@ -1,12 +1,18 @@
 const BASE = '/api';
 
 async function req<T = any>(path: string, options: RequestInit = {}): Promise<{ success: boolean; data: T; error?: string }> {
-  const res = await fetch(BASE + path, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-    body: options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : undefined,
-  });
-  return res.json();
+  try {
+    const res = await fetch(BASE + path, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+      body: options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : undefined,
+    });
+    const text = await res.text();
+    if (!text) return { success: false, data: null as any, error: 'empty response' };
+    return JSON.parse(text);
+  } catch (err: any) {
+    return { success: false, data: null as any, error: err.message };
+  }
 }
 
 export const api = {
